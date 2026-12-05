@@ -147,7 +147,7 @@ public class OrderBean {
         return copyOrdersToDto(query.getResultList());
     }
 
-    public long countOrders(LocalDate filterDate) {
+    public Long countOrders(LocalDate filterDate) {
         Long count;
         if (filterDate != null) {
             LocalDateTime start = filterDate.atStartOfDay();

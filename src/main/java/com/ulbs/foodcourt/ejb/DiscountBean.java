@@ -17,7 +17,7 @@ public class DiscountBean {
     @PersistenceContext
     private EntityManager entityManager;
 
-    public double computeDiscountAmount(double subtotal, String memberType) {
+    public Double computeDiscountAmount(double subtotal, String memberType) {
         if (subtotal <= 0 || memberType == null) {
             return 0.0;
         }
@@ -59,7 +59,7 @@ public class DiscountBean {
         );
     }
 
-    public double calculateDiscountForBadge(double subtotal, String badgeCode) {
+    public Double calculateDiscountForBadge(double subtotal, String badgeCode) {
         AcademicMemberDto member = findMemberByBadgeCode(badgeCode);
         if (member == null) {
             return 0.0;

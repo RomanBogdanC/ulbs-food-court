@@ -17,7 +17,7 @@ public class StatsBean {
     @PersistenceContext
     private EntityManager entityManager;
 
-    public double getTotalSalesByDate(LocalDate date) {
+    public Double getTotalSalesByDate(LocalDate date) {
         if (date == null) {
             return 0.0;
         }
