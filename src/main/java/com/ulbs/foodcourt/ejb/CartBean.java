@@ -67,7 +67,7 @@ public class CartBean implements Serializable {
         return new ArrayList<>(items.values());
     }
 
-    public double getSubtotal() {
+    public Double getSubtotal() {
         double subtotal = 0.0;
         for (CartItemDto item : items.values()) {
             subtotal += item.getLineTotal();

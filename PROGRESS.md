@@ -20,9 +20,17 @@
   - Implemented `OrderBean` (`placeOrder` with stock validation & decrement + `DiscountBean` integration, `findOrderById`, Kitchen `findActiveOrders`, `updateOrderStatus`, Manager `findOrdersPaginated` & `countOrders`)
   - Implemented `StatsBean` (`getTotalSalesByDate`, `getSalesByItemAndDate`, `getSalesByBadgeAndDate`)
   - Verified clean Gradle build (`.\gradlew.bat compileJava war`)
+- [x] **Stage 3 (Customer UI - Public)** on branch `feature/stage-3-customer-ui`:
+  - Created shared layout `pageTemplate.tag` (Bootstrap 5 CDN + `@media print` `.no-print` rules), navbar `menu.jsp` (with cart count badge & role-based staff links), and `footer.jsp`
+  - Updated `index.jsp` to redirect directly to `/Menu`
+  - Implemented public customer servlets (`MenuServlet`, `ItemDetailServlet`, `CartServlet`, `CheckoutServlet`, `ReceiptServlet`) in `com.ulbs.foodcourt.servlets.customer`
+  - Created customer JSP views (`menu.jsp`, `itemDetail.jsp`, `cart.jsp`, `checkout.jsp`, `receipt.jsp`) under `WEB-INF/pages/customer/`
+  - Deleted unused starter `HelloServlet`
+  - Changed public EJB methods returning primitive `double`/`long` to boxed `Double`/`Long` (`CartBean.getSubtotal()`, `DiscountBean.computeDiscountAmount()`, `DiscountBean.calculateDiscountForBadge()`, `OrderBean.countOrders()`, `StatsBean.getTotalSalesByDate()`) to prevent GlassFish 7.0.6 `VerifyError: Operand stack overflow` on generated EJB proxies
+  - Verified clean Gradle build (`.\gradlew.bat compileJava war`)
 
 ## Current Stage
-- Next: **Stage 3 (Customer UI - Public)** — `pageTemplate.tag`, `menu.jsp`, `footer.jsp`, public menu grouped by categories, item details page, shopping cart, simulated payment page, and printable receipt
+- Next: **Stage 4 (Auth, Kitchen & Admin UI)** — `LoginServlet`, `LogoutServlet`, `AuthFilter` (protects `/admin/*` and `/kitchen/*`), Kitchen orders view, Admin CRUD for categories & items, Admin paginated orders list, and Admin statistics page
 
 ## Created Files & Routes
 - **Configuration & Seed Data:**
@@ -55,4 +63,26 @@
   - `src/main/java/com/ulbs/foodcourt/ejb/CartBean.java`
   - `src/main/java/com/ulbs/foodcourt/ejb/OrderBean.java`
   - `src/main/java/com/ulbs/foodcourt/ejb/StatsBean.java`
-- **Routes:** (None yet — scheduled for Stages 3 & 4)
+- **Customer Servlets (`com.ulbs.foodcourt.servlets.customer`):**
+  - `src/main/java/com/ulbs/foodcourt/servlets/customer/MenuServlet.java`
+  - `src/main/java/com/ulbs/foodcourt/servlets/customer/ItemDetailServlet.java`
+  - `src/main/java/com/ulbs/foodcourt/servlets/customer/CartServlet.java`
+  - `src/main/java/com/ulbs/foodcourt/servlets/customer/CheckoutServlet.java`
+  - `src/main/java/com/ulbs/foodcourt/servlets/customer/ReceiptServlet.java`
+- **Layout, Fragments & Customer JSPs (`src/main/webapp/`):**
+  - `src/main/webapp/index.jsp` (redirects to `/Menu`)
+  - `src/main/webapp/WEB-INF/tags/pageTemplate.tag`
+  - `src/main/webapp/WEB-INF/pages/menu.jsp`
+  - `src/main/webapp/WEB-INF/pages/footer.jsp`
+  - `src/main/webapp/WEB-INF/pages/customer/menu.jsp`
+  - `src/main/webapp/WEB-INF/pages/customer/itemDetail.jsp`
+  - `src/main/webapp/WEB-INF/pages/customer/cart.jsp`
+  - `src/main/webapp/WEB-INF/pages/customer/checkout.jsp`
+  - `src/main/webapp/WEB-INF/pages/customer/receipt.jsp`
+- **Routes:**
+  - `GET /` (`index.jsp` -> redirects to `/Menu`)
+  - `GET /Menu` (optional `?categoryId=...`)
+  - `GET /ItemDetail?id=...`
+  - `GET /Cart` & `POST /Cart` (`action=add|update|remove|applyBadge`)
+  - `GET /Checkout` & `POST /Checkout`
+  - `GET /Receipt?orderId=...`
