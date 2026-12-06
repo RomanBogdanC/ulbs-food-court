@@ -52,7 +52,7 @@
                     </c:if>
                 </ul>
 
-                <ul class="navbar-nav">
+                <ul class="navbar-nav align-items-center">
                     <c:choose>
                         <c:when test="${empty sessionScope.loggedUser}">
                             <li class="nav-item">
@@ -62,7 +62,11 @@
                         </c:when>
                         <c:otherwise>
                             <li class="nav-item">
-                                <span class="navbar-text me-3 text-light">
+                                <span class="navbar-text me-3 text-light d-inline-flex align-items-center gap-1">
+                                    <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" fill="currentColor"
+                                         viewBox="0 0 16 16" aria-hidden="true">
+                                        <path d="M3 14s-1 0-1-1 1-4 6-4 6 3 6 4-1 1-1 1H3Zm5-6a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z"/>
+                                    </svg>
                                     <c:out value="${sessionScope.loggedUser.username}" />
                                 </span>
                             </li>

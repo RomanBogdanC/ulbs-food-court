@@ -37,9 +37,18 @@
   - Implemented Admin paginated, sorted, and day-filtered Orders History (`AdminOrdersServlet`, `admin/orders.jsp`, `REQ-15`)
   - Implemented Admin Daily Statistics (`AdminStatsServlet`, `admin/stats.jsp`, `REQ-16`..`REQ-18`: total sales, sales by item, sales by badge ID)
   - Verified clean Gradle build (`.\gradlew.bat compileJava war`)
+- [x] **Stage 5 (Automated Unit & Integration Tests)** on branch `feature/stage-5-tests`:
+  - Added test resources `src/test/resources/META-INF/beans.xml` and `src/test/resources/META-INF/persistence.xml` (`test-persistence`, `RESOURCE_LOCAL`, Hibernate Jakarta + H2 in-memory DB `jdbc:h2:mem:test`, all 6 entities, `drop-and-create`, `hibernate.show_sql=true`)
+  - Updated `src/main/resources/META-INF/beans.xml` to `bean-discovery-mode="all"` so Weld SE discovers `@Stateless` EJBs during CDI-Test runs
+  - Created `PersistenceSetup` (`@TestSuiteScoped`, `@Produces @GlobalTestImplementation @RequestScoped EntityManager`) and `TestScopeCleanupExtension` (resolves `cdi-test-jee` duplicate `@ApplicationScoped` on `@Stateful @SessionScoped CartBean` during Weld SE tests)
+  - Implemented pure JUnit 5 unit tests: `DiscountBeanUnitTest` (4 tests), `PasswordBeanTest` (3 tests), and `CartBeanTest` (5 tests)
+  - Implemented CDI-Test + Mockito + H2 integration test: `AuthBeanTest` (3 tests)
+  - Implemented CDI-Test + H2 integration tests: `MenuBeanTest` (4 tests), `OrderBeanTest` (4 tests), and `StatsBeanTest` (3 tests) with clean `@BeforeEach` database isolation
+  - Updated `src/main/webapp/WEB-INF/pages/menu.jsp` to vertically align the logged-in username (`align-items-center`) and display an inline SVG user silhouette icon beside `${sessionScope.loggedUser.username}`
+  - Verified clean Gradle build and test suite (`.\gradlew.bat clean test war` — 26/26 tests passing)
 
 ## Current Stage
-- Next: **Stage 5 (Automated Tests)** — Unit test (`DiscountBeanTest` without dependencies) + Integration tests with `cdi-test` + H2 (`MenuBeanTest`, `OrderBeanTest`, `StatsBeanTest`) + Mockito test
+- All 5 implementation stages are complete. Ready for final review, merge into `main`, and GlassFish deployment verification.
 
 ## Created Files & Routes
 - **Configuration & Seed Data:**
@@ -110,6 +119,20 @@
   - `src/main/webapp/WEB-INF/pages/admin/editItem.jsp`
   - `src/main/webapp/WEB-INF/pages/admin/orders.jsp`
   - `src/main/webapp/WEB-INF/pages/admin/stats.jsp`
+- **Test Setup & Resources (`src/test/`):**
+  - `src/test/resources/META-INF/beans.xml`
+  - `src/test/resources/META-INF/persistence.xml`
+  - `src/test/resources/META-INF/services/jakarta.enterprise.inject.spi.Extension`
+  - `src/test/java/com/ulbs/foodcourt/ejb/setup/PersistenceSetup.java`
+  - `src/test/java/com/ulbs/foodcourt/ejb/setup/TestScopeCleanupExtension.java`
+- **Automated Tests (`com.ulbs.foodcourt.ejb`):**
+  - `src/test/java/com/ulbs/foodcourt/ejb/DiscountBeanUnitTest.java`
+  - `src/test/java/com/ulbs/foodcourt/ejb/PasswordBeanTest.java`
+  - `src/test/java/com/ulbs/foodcourt/ejb/CartBeanTest.java`
+  - `src/test/java/com/ulbs/foodcourt/ejb/AuthBeanTest.java`
+  - `src/test/java/com/ulbs/foodcourt/ejb/MenuBeanTest.java`
+  - `src/test/java/com/ulbs/foodcourt/ejb/OrderBeanTest.java`
+  - `src/test/java/com/ulbs/foodcourt/ejb/StatsBeanTest.java`
 - **Routes:**
   - `GET /` (`index.jsp` -> redirects to `/Menu`)
   - `GET /Menu` (optional `?categoryId=...`)
