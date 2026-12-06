@@ -26,16 +26,28 @@
                             </c:if>
                         </a>
                     </li>
+                    <c:if test="${not empty sessionScope.loggedUser and sessionScope.loggedUser.role eq 'MANAGER'}">
+                        <li class="nav-item">
+                            <a class="nav-link ${activePage eq 'AdminCategories' ? 'active' : ''}"
+                               href="${pageContext.request.contextPath}/admin/Categories">Categories</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link ${activePage eq 'AdminItems' ? 'active' : ''}"
+                               href="${pageContext.request.contextPath}/admin/Items">Items</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link ${activePage eq 'AdminOrders' ? 'active' : ''}"
+                               href="${pageContext.request.contextPath}/admin/Orders">Orders</a>
+                        </li>
+                        <li class="nav-item">
+                            <a class="nav-link ${activePage eq 'AdminStats' ? 'active' : ''}"
+                               href="${pageContext.request.contextPath}/admin/Stats">Stats</a>
+                        </li>
+                    </c:if>
                     <c:if test="${not empty sessionScope.loggedUser and (sessionScope.loggedUser.role eq 'KITCHEN' or sessionScope.loggedUser.role eq 'MANAGER')}">
                         <li class="nav-item">
                             <a class="nav-link ${activePage eq 'Kitchen' ? 'active' : ''}"
                                href="${pageContext.request.contextPath}/kitchen/Orders">Kitchen</a>
-                        </li>
-                    </c:if>
-                    <c:if test="${not empty sessionScope.loggedUser and sessionScope.loggedUser.role eq 'MANAGER'}">
-                        <li class="nav-item">
-                            <a class="nav-link ${activePage eq 'Admin' ? 'active' : ''}"
-                               href="${pageContext.request.contextPath}/admin/Items">Admin</a>
                         </li>
                     </c:if>
                 </ul>

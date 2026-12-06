@@ -28,9 +28,18 @@
   - Deleted unused starter `HelloServlet`
   - Changed public EJB methods returning primitive `double`/`long` to boxed `Double`/`Long` (`CartBean.getSubtotal()`, `DiscountBean.computeDiscountAmount()`, `DiscountBean.calculateDiscountForBadge()`, `OrderBean.countOrders()`, `StatsBean.getTotalSalesByDate()`) to prevent GlassFish 7.0.6 `VerifyError: Operand stack overflow` on generated EJB proxies
   - Verified clean Gradle build (`.\gradlew.bat compileJava war`)
+- [x] **Stage 4 (Auth, Kitchen & Admin UI)** on branch `feature/stage-4-admin-kitchen`:
+  - Implemented staff authentication (`LoginServlet`, `LogoutServlet`, `AuthFilter` protecting `/admin/*` and `/kitchen/*`, and `login.jsp`)
+  - Added `scripts/form-validation.js` (Bootstrap `.needs-validation` script) and included it in `pageTemplate.tag`
+  - Updated `menu.jsp` navbar so `MANAGER` sees `Categories`, `Items`, `Orders`, `Stats`, and `Kitchen` links, and `KITCHEN` sees `Kitchen`
+  - Implemented Kitchen active orders queue (`KitchenOrdersServlet` and `kitchen/orders.jsp`) with one-click status advancement (`NEW` -> `PREPARING` -> `READY` -> `PICKED_UP`)
+  - Implemented Admin CRUD for Categories (`AdminCategoriesServlet`, `admin/categories.jsp`) and Menu Items (`AdminItemsServlet` with bulk delete checkboxes, `AddItemServlet`, `EditItemServlet`, and JSPs)
+  - Implemented Admin paginated, sorted, and day-filtered Orders History (`AdminOrdersServlet`, `admin/orders.jsp`, `REQ-15`)
+  - Implemented Admin Daily Statistics (`AdminStatsServlet`, `admin/stats.jsp`, `REQ-16`..`REQ-18`: total sales, sales by item, sales by badge ID)
+  - Verified clean Gradle build (`.\gradlew.bat compileJava war`)
 
 ## Current Stage
-- Next: **Stage 4 (Auth, Kitchen & Admin UI)** — `LoginServlet`, `LogoutServlet`, `AuthFilter` (protects `/admin/*` and `/kitchen/*`), Kitchen orders view, Admin CRUD for categories & items, Admin paginated orders list, and Admin statistics page
+- Next: **Stage 5 (Automated Tests)** — Unit test (`DiscountBeanTest` without dependencies) + Integration tests with `cdi-test` + H2 (`MenuBeanTest`, `OrderBeanTest`, `StatsBeanTest`) + Mockito test
 
 ## Created Files & Routes
 - **Configuration & Seed Data:**
@@ -69,16 +78,38 @@
   - `src/main/java/com/ulbs/foodcourt/servlets/customer/CartServlet.java`
   - `src/main/java/com/ulbs/foodcourt/servlets/customer/CheckoutServlet.java`
   - `src/main/java/com/ulbs/foodcourt/servlets/customer/ReceiptServlet.java`
-- **Layout, Fragments & Customer JSPs (`src/main/webapp/`):**
+- **Authentication Servlets & Filter (`com.ulbs.foodcourt.servlets.auth`, `com.ulbs.foodcourt.filters`):**
+  - `src/main/java/com/ulbs/foodcourt/servlets/auth/LoginServlet.java`
+  - `src/main/java/com/ulbs/foodcourt/servlets/auth/LogoutServlet.java`
+  - `src/main/java/com/ulbs/foodcourt/filters/AuthFilter.java`
+- **Kitchen Servlets (`com.ulbs.foodcourt.servlets.kitchen`):**
+  - `src/main/java/com/ulbs/foodcourt/servlets/kitchen/KitchenOrdersServlet.java`
+- **Admin Servlets (`com.ulbs.foodcourt.servlets.admin`):**
+  - `src/main/java/com/ulbs/foodcourt/servlets/admin/AdminCategoriesServlet.java`
+  - `src/main/java/com/ulbs/foodcourt/servlets/admin/AdminItemsServlet.java`
+  - `src/main/java/com/ulbs/foodcourt/servlets/admin/AddItemServlet.java`
+  - `src/main/java/com/ulbs/foodcourt/servlets/admin/EditItemServlet.java`
+  - `src/main/java/com/ulbs/foodcourt/servlets/admin/AdminOrdersServlet.java`
+  - `src/main/java/com/ulbs/foodcourt/servlets/admin/AdminStatsServlet.java`
+- **Layout, Scripts, Fragments & JSPs (`src/main/webapp/`):**
   - `src/main/webapp/index.jsp` (redirects to `/Menu`)
+  - `src/main/webapp/scripts/form-validation.js`
   - `src/main/webapp/WEB-INF/tags/pageTemplate.tag`
   - `src/main/webapp/WEB-INF/pages/menu.jsp`
   - `src/main/webapp/WEB-INF/pages/footer.jsp`
+  - `src/main/webapp/WEB-INF/pages/login.jsp`
   - `src/main/webapp/WEB-INF/pages/customer/menu.jsp`
   - `src/main/webapp/WEB-INF/pages/customer/itemDetail.jsp`
   - `src/main/webapp/WEB-INF/pages/customer/cart.jsp`
   - `src/main/webapp/WEB-INF/pages/customer/checkout.jsp`
   - `src/main/webapp/WEB-INF/pages/customer/receipt.jsp`
+  - `src/main/webapp/WEB-INF/pages/kitchen/orders.jsp`
+  - `src/main/webapp/WEB-INF/pages/admin/categories.jsp`
+  - `src/main/webapp/WEB-INF/pages/admin/items.jsp`
+  - `src/main/webapp/WEB-INF/pages/admin/addItem.jsp`
+  - `src/main/webapp/WEB-INF/pages/admin/editItem.jsp`
+  - `src/main/webapp/WEB-INF/pages/admin/orders.jsp`
+  - `src/main/webapp/WEB-INF/pages/admin/stats.jsp`
 - **Routes:**
   - `GET /` (`index.jsp` -> redirects to `/Menu`)
   - `GET /Menu` (optional `?categoryId=...`)
@@ -86,3 +117,12 @@
   - `GET /Cart` & `POST /Cart` (`action=add|update|remove|applyBadge`)
   - `GET /Checkout` & `POST /Checkout`
   - `GET /Receipt?orderId=...`
+  - `GET /Login` & `POST /Login`
+  - `GET /Logout` & `POST /Logout`
+  - `GET /kitchen/Orders` & `POST /kitchen/Orders` (`orderId`, `newStatus`)
+  - `GET /admin/Categories` & `POST /admin/Categories` (`action=add|delete`)
+  - `GET /admin/Items` & `POST /admin/Items` (`item_ids` bulk delete)
+  - `GET /admin/AddItem` & `POST /admin/AddItem`
+  - `GET /admin/EditItem?id=...` & `POST /admin/EditItem`
+  - `GET /admin/Orders` (optional `?date=YYYY-MM-DD&sort=asc|desc&page=...`)
+  - `GET /admin/Stats` (optional `?date=YYYY-MM-DD`)
